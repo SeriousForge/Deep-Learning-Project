@@ -12,6 +12,43 @@ FIGURES_DIR = Path("figures")
 
 FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
+# Configure completed experiments
+experiments = {
+    "Pretrained BCE": "baseline_seed42",
+    "From Scratch": "scratch_seed42",
+    "Weighted BCE": "weighted_seed42",
+    "Improved BCE": "baseline_seed42_improved",
+    "Improved Weighted BCE": "weighted_seed42_improved",
+    "Simple CNN": "simple_seed42_full"
+}
+
+# Consistent colors across all figures
+colors = [
+    "steelblue",
+    "darkorange",
+    "seagreen",
+    "mediumpurple",
+    "firebrick",
+    "slategray"
+]
+
+# Load individual disease results
+test_results = {
+    method: pd.read_csv(
+        RESULTS_DIR / folder / "test_results.csv"
+    )
+    for method, folder in experiments.items()
+}
+
+# Load training histories
+histories = {
+    method: pd.read_csv(
+        RESULTS_DIR / folder / "training_history.csv"
+    )
+    for method, folder in experiments.items()
+}
+
+
 # Configure graph appearance
 plt.rcParams.update({
     "figure.figsize": (10, 6),
@@ -148,17 +185,14 @@ print("Figure 3 saved: baseline_auc.png")
 
 
 # Figure 4: Overall model comparison
-methods = [
-    "Pretrained BCE",
-    "From Scratch",
-    "Weighted BCE"
+methods = list(experiments.keys())
+
+mean_auc = [
+    test_results[method]["Test AUC"].mean()
+    for method in methods
 ]
 
-mean_auc = [0.8304, 0.7880, 0.8238]
-
-colors = ["steelblue", "darkorange", "seagreen"]
-
-fig, ax = plt.subplots(figsize=(9, 6))
+fig, ax = plt.subplots(figsize=(12, 6))
 
 bars = ax.bar(
     methods,
@@ -169,7 +203,8 @@ bars = ax.bar(
 
 ax.bar_label(bars, fmt="%.4f", padding=5)
 
-ax.set_title("Mean Test AUC Across Training Methods")
+ax.set_title("Mean Test AUC Across Training Methods (Seed 42)")
+ax.tick_params(axis="x", labelrotation=15)
 ax.set_xlabel("Training Method")
 ax.set_ylabel("Mean Test AUC")
 ax.set_ylim(0, 1.0)
@@ -186,9 +221,15 @@ print("Figure 4 saved: model_comparison.png")
 
 
 # Figure 5: Rare-disease AUC comparison
-rare_auc = [0.8426, 0.7946, 0.8411]
+rare_auc = [
+    test_results[method].loc[
+        test_results[method]["Rare Disease"] == True,
+        "Test AUC"
+    ].mean()
+    for method in methods
+]
 
-fig, ax = plt.subplots(figsize=(9, 6))
+fig, ax = plt.subplots(figsize=(12, 6))
 
 bars = ax.bar(
     methods,
@@ -199,7 +240,8 @@ bars = ax.bar(
 
 ax.bar_label(bars, fmt="%.4f", padding=5)
 
-ax.set_title("Rare-Disease Test AUC Across Training Methods")
+ax.set_title("Rare-Disease Test AUC Across Training Methods (Seed 42)")
+ax.tick_params(axis="x", labelrotation=15)
 ax.set_xlabel("Training Method")
 ax.set_ylabel("Mean Rare-Disease Test AUC")
 ax.set_ylim(0, 1.0)
@@ -215,27 +257,23 @@ print("Figure 5 saved: rare_disease_comparison.png")
 
 
 # Figure 6: Individual disease AUC comparison
-baseline = pd.read_csv("results/baseline_seed42/test_results.csv")
-scratch = pd.read_csv("results/scratch_seed42/test_results.csv")
-weighted = pd.read_csv("results/weighted_seed42/test_results.csv")
-
-# Combine results by disease name
 comparison = pd.concat([
-    baseline.set_index("Disease")["Test AUC"].rename("Pretrained BCE"),
-    scratch.set_index("Disease")["Test AUC"].rename("From Scratch"),
-    weighted.set_index("Disease")["Test AUC"].rename("Weighted BCE")
+    test_results[method]
+    .set_index("Disease")["Test AUC"]
+    .rename(method)
+    for method in methods
 ], axis=1)
 
 # Sort by baseline performance
 comparison = comparison.sort_values("Pretrained BCE")
 
-fig, ax = plt.subplots(figsize=(12, 10))
+fig, ax = plt.subplots(figsize=(13, 14))
 
 comparison.plot(
     kind="barh",
     ax=ax,
     color=colors,
-    width=0.8
+    width=0.9
 )
 
 # Random classification reference
@@ -246,14 +284,14 @@ ax.axvline(
     label="Random Classification"
 )
 
-ax.set_title("Individual Disease Test AUC Across Training Methods")
+ax.set_title("Individual Disease Test AUC Across Training Methods (Seed 42)")
 ax.set_xlabel("Test AUC")
 ax.set_ylabel("Disease")
 ax.set_xlim(0, 1.0)
 ax.legend(
     loc="upper center",
-    bbox_to_anchor=(0.5, -0.08),
-    ncol=2
+    bbox_to_anchor=(0.5, -0.06),
+    ncol=3
 )
 ax.grid(axis="x", alpha=0.2)
 
@@ -270,19 +308,10 @@ print("Figure 6 saved: individual_disease_comparison.png")
 
 
 # Figure 7: Loss curves across training methods
-histories = {
-    "Pretrained BCE": pd.read_csv(
-        "results/baseline_seed42/training_history.csv"
-    ),
-    "From Scratch": pd.read_csv(
-        "results/scratch_seed42/training_history.csv"
-    ),
-    "Weighted BCE": pd.read_csv(
-        "results/weighted_seed42/training_history.csv"
-    )
-}
 
-fig, axes = plt.subplots(1, 3, figsize=(18, 5))
+
+fig, axes = plt.subplots(2, 3, figsize=(18, 10))
+axes = axes.flatten()
 
 for ax, (method, data) in zip(axes, histories.items()):
 
@@ -316,12 +345,16 @@ for ax, (method, data) in zip(axes, histories.items()):
     ax.set_title(method)
     ax.set_xlabel("Epoch")
     ax.set_ylabel("Loss")
-    ax.set_xticks(range(2, 21, 2))
+    ax.set_xticks(data["Epoch"])
     ax.legend()
     ax.grid(alpha=0.2)
 
+# Hide unused subplots
+for ax in axes[len(histories):]:
+    ax.set_visible(False)    
+
 fig.suptitle(
-    "Training and Validation Loss Across Training Methods",
+    "Training and Validation Loss Across Training Methods (Seed 42)",
     fontsize=16
 )
 
@@ -337,7 +370,7 @@ print("Figure 7 saved: loss_comparison.png")
 
 
 # Figure 8: Validation AUC across training methods
-fig, axes = plt.subplots(1, 2, figsize=(15, 6))
+fig, axes = plt.subplots(1, 2, figsize=(17, 7))
 
 for (method, data), color in zip(histories.items(), colors):
 
@@ -384,16 +417,21 @@ for (method, data), color in zip(histories.items(), colors):
 axes[0].set_title("Mean Validation AUC")
 axes[1].set_title("Rare-Disease Validation AUC")
 
+max_epoch = max(
+    data["Epoch"].max()
+    for data in histories.values()
+)
+
 for ax in axes:
     ax.set_xlabel("Epoch")
     ax.set_ylabel("AUC")
-    ax.set_xticks(range(2, 21, 2))
+    ax.set_xticks(range(1, int(max_epoch) + 1))
     ax.set_ylim(0.5, 1.0)
-    ax.legend()
+    ax.legend(loc="lower right", fontsize=9)
     ax.grid(alpha=0.2)
 
 fig.suptitle(
-    "Validation AUC Across Training Methods",
+    "Validation AUC Across Training Methods (Seed 42)",
     fontsize=16
 )
 

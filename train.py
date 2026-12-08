@@ -21,7 +21,7 @@ parser = argparse.ArgumentParser()
 
 parser.add_argument(
     "--experiment",
-    choices=["baseline", "scratch", "weighted"],
+    choices=["baseline", "scratch", "weighted", "simple"],
     default="baseline"
 )
 
@@ -31,8 +31,18 @@ parser.add_argument("--lr", type=float, default=1e-4)
 parser.add_argument("--seed", type=int, default=42)
 parser.add_argument("--pilot", action="store_true")
 parser.add_argument("--resume", action="store_true")
+parser.add_argument("--version", type=str, default="original")
+parser.add_argument("--patience", type=int, default=0)
+parser.add_argument("--min-delta", type=float, default=0.0001)
+parser.add_argument("--augment", action="store_true")
+parser.add_argument("--dropout", type=float, default=0.0)
+parser.add_argument("--weight-decay", type=float, default=0.01)
+parser.add_argument("--scheduler", action="store_true")
+parser.add_argument("--weight-power", type=float, default=1.0)
 
 args = parser.parse_args()
+# Fixed dataset split seed for all experiments
+SPLIT_SEED = 42
 
 # GPU configuration
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -47,11 +57,20 @@ if torch.cuda.is_available():
 
 # Display experiment settings
 print("Experiment:", args.experiment)
+print("Version:", args.version)
+print("Early stopping patience:", args.patience)
+print("Minimum AUC improvement:", args.min_delta)
+print("Data augmentation:", args.augment)
+print("Dropout:", args.dropout)
+print("Weight decay:", args.weight_decay)
+print("Learning rate scheduler:", args.scheduler)
+print("Class weight power:", args.weight_power)
 print("Device:", device)
 print("Epochs:", args.epochs)
 print("Batch size:", args.batch_size)
 print("Learning rate:", args.lr)
-print("Random seed:", args.seed)
+print("Training seed:", args.seed)
+print("Dataset split seed:", SPLIT_SEED)
 print("Pilot mode:", args.pilot)
 
 
@@ -76,7 +95,7 @@ indices = np.arange(len(ds))
 gss = GroupShuffleSplit(
     n_splits=1,
     test_size=0.2,
-    random_state=42
+    random_state=SPLIT_SEED
 )
 
 dev_idx, test_idx = next(
@@ -87,7 +106,7 @@ dev_idx, test_idx = next(
 gss_val = GroupShuffleSplit(
     n_splits=1,
     test_size=0.125,
-    random_state=42
+    random_state=SPLIT_SEED
 )
 
 train_relative, val_relative = next(
@@ -160,6 +179,9 @@ weights = np.divide(
     out=np.ones(14, dtype=np.float64),
     where=positive_counts > 0
 )
+
+# Adjust class weighting strength
+weights = np.power(weights, args.weight_power)
 
 class_weights = torch.tensor(
     weights,
@@ -234,7 +256,7 @@ for name, counts, total in [
 
 
 
-    # Image preprocessing
+# Standard image preprocessing
 tf = transforms.Compose([
     transforms.Resize((224, 224)),
     transforms.ToTensor(),
@@ -244,10 +266,34 @@ tf = transforms.Compose([
     )
 ])
 
+# Training image augmentation
+train_tf = transforms.Compose([
+    transforms.Resize((224, 224)),
+
+    transforms.RandomAffine(
+        degrees=7,
+        translate=(0.05, 0.05),
+        scale=(0.95, 1.05),
+        interpolation=transforms.InterpolationMode.BILINEAR
+    ),
+
+    transforms.ColorJitter(
+        brightness=0.1,
+        contrast=0.1
+    ),
+
+    transforms.ToTensor(),
+
+    transforms.Normalize(
+        [0.485, 0.456, 0.406],
+        [0.229, 0.224, 0.225]
+    )
+]) if args.augment else tf
+
 # Prepare images and labels
-def prep(batch):
+def prep(batch, transform=tf):
     x = torch.stack([
-        tf(im.convert("RGB")) for im in batch["image"]
+        transform(im.convert("RGB")) for im in batch["image"]
     ])
 
     y = torch.zeros(len(x), 14)
@@ -259,6 +305,10 @@ def prep(batch):
 
     return {"x": x, "y": y}
 
+# Prepare training images
+def prep_train(batch):
+    return prep(batch, transform=train_tf)
+
 
 # Combine individual samples into batches
 def collate(items):
@@ -269,7 +319,7 @@ def collate(items):
 
 
 # Create datasets
-train_ds = ds.select(train_idx).with_transform(prep)
+train_ds = ds.select(train_idx).with_transform(prep_train)
 val_ds = ds.select(val_idx).with_transform(prep)
 test_ds = ds.select(test_idx).with_transform(prep)
 
@@ -316,21 +366,63 @@ print("Label shape:", sample["y"].shape)
 
 
 
+# Simple CNN baseline architecture
+class SimpleCNN(nn.Module):
+    def __init__(self):
+        super().__init__()
 
-# Configure DenseNet-121
-if args.experiment == "scratch":
+        self.features = nn.Sequential(
+            nn.Conv2d(3, 32, 3, padding=1),
+            nn.BatchNorm2d(32),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
+
+            nn.Conv2d(32, 64, 3, padding=1),
+            nn.BatchNorm2d(64),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
+
+            nn.Conv2d(64, 128, 3, padding=1),
+            nn.BatchNorm2d(128),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
+
+            nn.AdaptiveAvgPool2d((1, 1))
+        )
+
+        self.classifier = nn.Linear(128, 14)
+
+    def forward(self, x):
+        x = self.features(x)
+        x = torch.flatten(x, 1)
+        return self.classifier(x)
+
+
+# Configure model
+if args.experiment == "simple":
+    model = SimpleCNN()
+    print("\nModel: Simple CNN")
+
+elif args.experiment == "scratch":
     model = models.densenet121(weights=None)
     print("\nModel: DenseNet-121 from scratch")
+
 else:
     model = models.densenet121(
         weights=models.DenseNet121_Weights.IMAGENET1K_V1
     )
     print("\nModel: Pretrained DenseNet-121")
 
-# Replace the classification layer
-model.classifier = nn.Linear(
-    model.classifier.in_features, 14
-)
+# Configure classification layer
+in_features = model.classifier.in_features
+
+if args.dropout > 0:
+    model.classifier = nn.Sequential(
+        nn.Dropout(p=args.dropout),
+        nn.Linear(in_features, 14)
+    )
+else:
+    model.classifier = nn.Linear(in_features, 14)
 
 model.to(device)
 
@@ -347,8 +439,23 @@ else:
 # Configure optimizer
 opt = torch.optim.AdamW(
     model.parameters(),
-    lr=args.lr
+    lr=args.lr,
+    weight_decay=args.weight_decay
 )
+
+# Configure learning rate scheduler
+scheduler = None
+
+if args.scheduler:
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+        opt,
+        mode="max",
+        factor=0.5,
+        patience=1,
+        threshold=0.0001,
+        threshold_mode="abs",
+        min_lr=1e-6
+    )
 
 # Count model parameters
 total_params = sum(p.numel() for p in model.parameters())
@@ -425,17 +532,30 @@ def evaluate(model, loader, save_predictions=False):
 # Create experiment output directories
 run_name = f"{args.experiment}_seed{args.seed}"
 
+if args.version != "original":
+    run_name += f"_{args.version}"
+
 if args.pilot:
     run_name += "_pilot"
 
 checkpoint_dir = Path("checkpoints") / run_name
 results_dir = Path("results") / run_name
 
+if not args.resume:
+    if checkpoint_dir.exists() or results_dir.exists():
+        raise FileExistsError(
+            f"Run '{run_name}' already exists. "
+            "Use --resume or choose a new --version."
+        )
+
 checkpoint_dir.mkdir(parents=True, exist_ok=True)
 results_dir.mkdir(parents=True, exist_ok=True)
 
 # Training configuration
 best_auc = -float("inf")
+early_stop_best = -float("inf")
+epochs_without_improvement = 0
+
 history = []
 start_time = time.time()
 
@@ -463,16 +583,43 @@ if args.resume:
     )
 
     # Verify training configuration
-    for key in ["experiment", "seed", "batch_size", "lr", "pilot"]:
+    checkpoint["config"].setdefault("version", "original")
+    checkpoint["config"].setdefault("patience", 0)
+    checkpoint["config"].setdefault("min_delta", 0.0001)
+    checkpoint["config"].setdefault("augment", False)
+    checkpoint["config"].setdefault("dropout", 0.0)
+    checkpoint["config"].setdefault("weight_decay", 0.01)
+    checkpoint["config"].setdefault("scheduler", False)
+    checkpoint["config"].setdefault("weight_power", 1.0)
+
+    for key in [
+        "experiment", "seed", "batch_size", "lr",
+        "pilot", "version", "patience", "min_delta",
+        "augment", "dropout", "weight_decay", "scheduler",
+        "weight_power"
+    ]:
         if checkpoint["config"][key] != getattr(args, key):
             raise ValueError(f"Checkpoint configuration mismatch: {key}")
 
     # Restore training state
     model.load_state_dict(checkpoint["model"])
     opt.load_state_dict(checkpoint["optimizer"])
+    if scheduler is not None:
+        if checkpoint.get("scheduler") is not None:
+            scheduler.load_state_dict(
+                checkpoint["scheduler"]
+            )
+
     scaler.load_state_dict(checkpoint["scaler"])
 
     start_epoch = checkpoint["epoch"]
+    early_stop_best = checkpoint.get(
+        "early_stop_best", -float("inf")
+    )
+
+    epochs_without_improvement = checkpoint.get(
+        "epochs_without_improvement", 0
+    )
 
     # Restore best validation AUC
     best_checkpoint = torch.load(
@@ -496,7 +643,16 @@ if args.resume:
 
 print("\nStarting training...")
 
+current_lr = opt.param_groups[0]["lr"]
+
 for epoch in range(start_epoch, args.epochs):
+    if (
+        args.patience > 0
+        and epochs_without_improvement >= args.patience
+    ):
+        print("Early stopping already reached.")
+        break
+
     epoch_start = time.time()
 
     model.train()
@@ -543,6 +699,20 @@ for epoch in range(start_epoch, args.epochs):
         model, val_dl
     )
 
+    # Update learning rate
+    previous_lr = opt.param_groups[0]["lr"]
+
+    if scheduler is not None:
+        scheduler.step(val_auc)
+
+    current_lr = opt.param_groups[0]["lr"]
+
+    if current_lr < previous_lr:
+        print(
+            f"Learning rate reduced: "
+            f"{previous_lr:.8f} -> {current_lr:.8f}"
+        )
+
     epoch_time = time.time() - epoch_start
     elapsed = time.time() - start_time
 
@@ -559,6 +729,7 @@ for epoch in range(start_epoch, args.epochs):
         "Validation Loss": val_loss,
         "Mean AUC": val_auc,
         "Rare AUC": rare_auc,
+        "Learning Rate": current_lr,
         "Epoch Time (s)": epoch_time
     }
 
@@ -578,18 +749,40 @@ for epoch in range(start_epoch, args.epochs):
     print(f"Validation loss: {val_loss:.4f}")
     print(f"Mean AUC: {val_auc:.4f}")
     print(f"Rare disease AUC: {rare_auc:.4f}")
+    print(f"Learning rate: {current_lr:.8f}")
     print(f"Epoch time: {epoch_time / 60:.2f} minutes")
     print(f"Elapsed: {elapsed / 60:.2f} minutes")
     print(f"Estimated remaining: {remaining / 60:.2f} minutes")
+
+
+    # Track improvement for early stopping
+    if val_auc > early_stop_best + args.min_delta:
+        early_stop_best = val_auc
+        epochs_without_improvement = 0
+    else:
+        epochs_without_improvement += 1
+
+    if args.patience > 0:
+        print(
+            f"Early stopping counter: "
+            f"{epochs_without_improvement}/{args.patience}"
+        )
+
 
     # Prepare checkpoint
     checkpoint = {
         "epoch": epoch + 1,
         "model": model.state_dict(),
         "optimizer": opt.state_dict(),
+                "scheduler": (
+            scheduler.state_dict()
+            if scheduler is not None else None
+        ),
         "scaler": scaler.state_dict(),
         "val_auc": val_auc,
         "rare_auc": rare_auc,
+        "early_stop_best": early_stop_best,
+        "epochs_without_improvement": epochs_without_improvement,
         "config": vars(args)
     }
 
@@ -609,6 +802,13 @@ for epoch in range(start_epoch, args.epochs):
         )
 
         print("New best model saved!")
+    # Stop training if validation AUC stops improving
+    if (
+        args.patience > 0
+        and epochs_without_improvement >= args.patience
+    ):
+        print(f"\nEarly stopping triggered at epoch {epoch + 1}")
+        break
 
 print("\nTraining complete.")
 print(f"Best validation AUC: {best_auc:.4f}")
@@ -666,8 +866,19 @@ test_results.to_csv(
 # Save overall experiment results
 summary = pd.DataFrame([{
     "Experiment": args.experiment,
+    "Version": args.version,
     "Seed": args.seed,
-    "Epochs": args.epochs,
+    "Split Seed": SPLIT_SEED,
+    "Maximum Epochs": args.epochs,
+    "Epochs": len(history),
+    "Patience": args.patience,
+    "Minimum Delta": args.min_delta,
+    "Augmentation": args.augment,
+    "Dropout": args.dropout,
+    "Weight Decay": args.weight_decay,
+    "Scheduler": args.scheduler,
+    "Class Weight Power": args.weight_power,
+    "Final Learning Rate": current_lr,
     "Best Epoch": checkpoint["epoch"],
     "Best Validation AUC": checkpoint["val_auc"],
     "Mean Test AUC": test_auc,

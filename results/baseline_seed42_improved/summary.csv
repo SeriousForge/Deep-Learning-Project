@@ -1,0 +1,2 @@
+Experiment,Version,Seed,Split Seed,Maximum Epochs,Epochs,Patience,Minimum Delta,Augmentation,Dropout,Weight Decay,Scheduler,Class Weight Power,Final Learning Rate,Best Epoch,Best Validation AUC,Mean Test AUC,Rare Disease Test AUC,Test Loss,Pilot
+baseline,improved,42,42,20,7,4,0.0001,True,0.3,0.05,True,1.0,2.5e-05,3,0.8370937110445721,0.8310147568080372,0.8490717616986692,0.14664484770324573,False
