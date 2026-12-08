@@ -1,0 +1,2 @@
+Experiment,Seed,Epochs,Best Epoch,Best Validation AUC,Mean Test AUC,Rare Disease Test AUC,Test Loss,Pilot
+weighted,42,20,5,0.8262562372566464,0.82375759673754,0.841133131717295,1.0345833810966831,False
