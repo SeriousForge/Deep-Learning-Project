@@ -1,0 +1,10 @@
+torch
+torchvision
+datasets
+scikit-learn
+numpy
+pandas
+matplotlib
+pyarrow
+Pillow
+tqdm
