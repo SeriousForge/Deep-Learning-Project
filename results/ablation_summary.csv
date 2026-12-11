@@ -1,0 +1,4 @@
+Component,Reference,Modified,Seeds_Compared,Mean_AUC_Change,Std_AUC_Change,Rare_AUC_Change,Std_Rare_AUC_Change
+ImageNet Pretraining,From Scratch,Pretrained BCE,3,0.0389,0.0047,0.0474,0.0018
+Original Class Weighting,Pretrained BCE,Weighted BCE,3,-0.0067,0.0042,-0.0023,0.0051
+Square-Root Class Weighting,Improved BCE,Improved Weighted BCE,3,-0.0003,0.0054,0.0031,0.0124
