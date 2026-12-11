@@ -1,0 +1,5 @@
+Split,Images,Patients,Percentage
+Training,79425,21563,70.84
+Validation,10979,3081,9.79
+Testing,21716,6161,19.37
+Total,112120,30805,100.00

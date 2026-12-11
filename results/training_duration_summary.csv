@@ -1,0 +1,7 @@
+Method,Completed_Seeds,Mean_Training_Minutes,Std_Training_Minutes,Mean_Epoch_Minutes,Total_Training_Hours
+Pretrained BCE,3,93.15,61.57,8.22,4.66
+From Scratch,3,113.89,45.33,8.09,5.69
+Weighted BCE,3,108.04,58.65,8.77,5.40
+Improved BCE,3,99.11,14.56,11.88,4.96
+Improved Weighted BCE,3,92.16,13.84,12.02,4.61
+Simple CNN,1,69.98,NaN,3.89,1.17

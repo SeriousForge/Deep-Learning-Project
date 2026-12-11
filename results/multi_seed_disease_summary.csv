@@ -1,0 +1,85 @@
+Method,Disease,Rare Disease,Seeds_Completed,Mean_AUC,Std_AUC,Min_AUC,Max_AUC,AUC_Range,Status
+Pretrained BCE,Atelectasis,False,3,0.8129,0.0033,0.8091,0.8149,0.0058,Complete
+Pretrained BCE,Cardiomegaly,False,3,0.9050,0.0075,0.8964,0.9097,0.0132,Complete
+Pretrained BCE,Effusion,False,3,0.8853,0.0021,0.8829,0.8870,0.0041,Complete
+Pretrained BCE,Infiltration,False,3,0.7149,0.0023,0.7127,0.7173,0.0046,Complete
+Pretrained BCE,Mass,False,3,0.8420,0.0101,0.8303,0.8482,0.0179,Complete
+Pretrained BCE,Nodule,False,3,0.7638,0.0034,0.7599,0.7664,0.0065,Complete
+Pretrained BCE,Pneumonia,True,3,0.7718,0.0103,0.7648,0.7836,0.0188,Complete
+Pretrained BCE,Pneumothorax,False,3,0.8489,0.0024,0.8466,0.8513,0.0048,Complete
+Pretrained BCE,Consolidation,False,3,0.8141,0.0024,0.8114,0.8157,0.0044,Complete
+Pretrained BCE,Edema,True,3,0.8872,0.0096,0.8779,0.8971,0.0192,Complete
+Pretrained BCE,Emphysema,True,3,0.9002,0.0037,0.8968,0.9041,0.0073,Complete
+Pretrained BCE,Fibrosis,True,3,0.8167,0.0052,0.8130,0.8226,0.0097,Complete
+Pretrained BCE,Pleural Thickening,False,3,0.8110,0.0016,0.8092,0.8122,0.0030,Complete
+Pretrained BCE,Hernia,True,3,0.8360,0.0240,0.8130,0.8610,0.0480,Complete
+From Scratch,Atelectasis,False,3,0.7739,0.0041,0.7692,0.7765,0.0073,Complete
+From Scratch,Cardiomegaly,False,3,0.9075,0.0043,0.9027,0.9110,0.0083,Complete
+From Scratch,Effusion,False,3,0.8664,0.0012,0.8650,0.8671,0.0020,Complete
+From Scratch,Infiltration,False,3,0.7009,0.0015,0.6993,0.7022,0.0029,Complete
+From Scratch,Mass,False,3,0.7913,0.0092,0.7847,0.8019,0.0172,Complete
+From Scratch,Nodule,False,3,0.6821,0.0056,0.6777,0.6884,0.0107,Complete
+From Scratch,Pneumonia,True,3,0.7423,0.0106,0.7311,0.7521,0.0210,Complete
+From Scratch,Pneumothorax,False,3,0.7906,0.0232,0.7662,0.8124,0.0462,Complete
+From Scratch,Consolidation,False,3,0.8027,0.0031,0.7993,0.8052,0.0059,Complete
+From Scratch,Edema,True,3,0.8813,0.0029,0.8781,0.8837,0.0056,Complete
+From Scratch,Emphysema,True,3,0.8107,0.0122,0.8007,0.8242,0.0235,Complete
+From Scratch,Fibrosis,True,3,0.7749,0.0097,0.7640,0.7826,0.0186,Complete
+From Scratch,Pleural Thickening,False,3,0.7744,0.0151,0.7571,0.7853,0.0281,Complete
+From Scratch,Hernia,True,3,0.7659,0.0127,0.7556,0.7802,0.0246,Complete
+Weighted BCE,Atelectasis,False,3,0.7960,0.0010,0.7949,0.7968,0.0019,Complete
+Weighted BCE,Cardiomegaly,False,3,0.9099,0.0079,0.9009,0.9154,0.0144,Complete
+Weighted BCE,Effusion,False,3,0.8800,0.0016,0.8784,0.8816,0.0032,Complete
+Weighted BCE,Infiltration,False,3,0.7073,0.0030,0.7039,0.7094,0.0055,Complete
+Weighted BCE,Mass,False,3,0.8242,0.0044,0.8192,0.8275,0.0083,Complete
+Weighted BCE,Nodule,False,3,0.7488,0.0006,0.7482,0.7494,0.0012,Complete
+Weighted BCE,Pneumonia,True,3,0.7443,0.0108,0.7345,0.7559,0.0214,Complete
+Weighted BCE,Pneumothorax,False,3,0.8399,0.0049,0.8355,0.8451,0.0096,Complete
+Weighted BCE,Consolidation,False,3,0.8104,0.0051,0.8050,0.8150,0.0100,Complete
+Weighted BCE,Edema,True,3,0.8887,0.0032,0.8861,0.8923,0.0062,Complete
+Weighted BCE,Emphysema,True,3,0.9066,0.0068,0.9026,0.9144,0.0118,Complete
+Weighted BCE,Fibrosis,True,3,0.8093,0.0070,0.8049,0.8173,0.0124,Complete
+Weighted BCE,Pleural Thickening,False,3,0.7994,0.0084,0.7899,0.8060,0.0161,Complete
+Weighted BCE,Hernia,True,3,0.8515,0.0160,0.8335,0.8641,0.0306,Complete
+Improved BCE,Atelectasis,False,3,0.8201,0.0006,0.8195,0.8207,0.0012,Complete
+Improved BCE,Cardiomegaly,False,3,0.9081,0.0031,0.9045,0.9103,0.0058,Complete
+Improved BCE,Effusion,False,3,0.8859,0.0022,0.8845,0.8885,0.0039,Complete
+Improved BCE,Infiltration,False,3,0.7107,0.0061,0.7060,0.7175,0.0115,Complete
+Improved BCE,Mass,False,3,0.8433,0.0056,0.8375,0.8486,0.0111,Complete
+Improved BCE,Nodule,False,3,0.7669,0.0058,0.7604,0.7711,0.0107,Complete
+Improved BCE,Pneumonia,True,3,0.7741,0.0040,0.7697,0.7773,0.0076,Complete
+Improved BCE,Pneumothorax,False,3,0.8447,0.0022,0.8421,0.8463,0.0042,Complete
+Improved BCE,Consolidation,False,3,0.8199,0.0026,0.8170,0.8217,0.0047,Complete
+Improved BCE,Edema,True,3,0.8994,0.0023,0.8980,0.9021,0.0041,Complete
+Improved BCE,Emphysema,True,3,0.9015,0.0049,0.8972,0.9068,0.0096,Complete
+Improved BCE,Fibrosis,True,3,0.8237,0.0066,0.8162,0.8284,0.0122,Complete
+Improved BCE,Pleural Thickening,False,3,0.8074,0.0095,0.7979,0.8169,0.0189,Complete
+Improved BCE,Hernia,True,3,0.8581,0.0173,0.8384,0.8709,0.0325,Complete
+Improved Weighted BCE,Atelectasis,False,3,0.8076,0.0043,0.8047,0.8126,0.0078,Complete
+Improved Weighted BCE,Cardiomegaly,False,3,0.9113,0.0031,0.9088,0.9147,0.0059,Complete
+Improved Weighted BCE,Effusion,False,3,0.8849,0.0027,0.8818,0.8869,0.0051,Complete
+Improved Weighted BCE,Infiltration,False,3,0.7057,0.0059,0.7022,0.7125,0.0104,Complete
+Improved Weighted BCE,Mass,False,3,0.8429,0.0016,0.8415,0.8447,0.0032,Complete
+Improved Weighted BCE,Nodule,False,3,0.7602,0.0060,0.7553,0.7669,0.0116,Complete
+Improved Weighted BCE,Pneumonia,True,3,0.7708,0.0053,0.7657,0.7762,0.0105,Complete
+Improved Weighted BCE,Pneumothorax,False,3,0.8476,0.0090,0.8377,0.8552,0.0175,Complete
+Improved Weighted BCE,Consolidation,False,3,0.8164,0.0041,0.8116,0.8188,0.0072,Complete
+Improved Weighted BCE,Edema,True,3,0.8895,0.0087,0.8802,0.8972,0.0171,Complete
+Improved Weighted BCE,Emphysema,True,3,0.9073,0.0112,0.8979,0.9196,0.0217,Complete
+Improved Weighted BCE,Fibrosis,True,3,0.8212,0.0121,0.8071,0.8287,0.0215,Complete
+Improved Weighted BCE,Pleural Thickening,False,3,0.8109,0.0035,0.8071,0.8141,0.0070,Complete
+Improved Weighted BCE,Hernia,True,3,0.8837,0.0287,0.8511,0.9049,0.0538,Complete
+Simple CNN,Atelectasis,False,1,0.6942,NaN,0.6942,0.6942,0.0000,Preliminary
+Simple CNN,Cardiomegaly,False,1,0.6928,NaN,0.6928,0.6928,0.0000,Preliminary
+Simple CNN,Effusion,False,1,0.7645,NaN,0.7645,0.7645,0.0000,Preliminary
+Simple CNN,Infiltration,False,1,0.6540,NaN,0.6540,0.6540,0.0000,Preliminary
+Simple CNN,Mass,False,1,0.6362,NaN,0.6362,0.6362,0.0000,Preliminary
+Simple CNN,Nodule,False,1,0.5962,NaN,0.5962,0.5962,0.0000,Preliminary
+Simple CNN,Pneumonia,True,1,0.6828,NaN,0.6828,0.6828,0.0000,Preliminary
+Simple CNN,Pneumothorax,False,1,0.7329,NaN,0.7329,0.7329,0.0000,Preliminary
+Simple CNN,Consolidation,False,1,0.7538,NaN,0.7538,0.7538,0.0000,Preliminary
+Simple CNN,Edema,True,1,0.8209,NaN,0.8209,0.8209,0.0000,Preliminary
+Simple CNN,Emphysema,True,1,0.7435,NaN,0.7435,0.7435,0.0000,Preliminary
+Simple CNN,Fibrosis,True,1,0.7146,NaN,0.7146,0.7146,0.0000,Preliminary
+Simple CNN,Pleural Thickening,False,1,0.6928,NaN,0.6928,0.6928,0.0000,Preliminary
+Simple CNN,Hernia,True,1,0.6736,NaN,0.6736,0.6736,0.0000,Preliminary

@@ -163,7 +163,7 @@ Select checkpoints using mean validation AUC. Test predictions have already been
 | Done | 6. Individual disease AUC comparison | `individual_disease_comparison.png` |
 | Done | 7. Training and validation loss comparison | `loss_comparison.png` |
 | Done | 8. Validation AUC comparison | `validation_auc_comparison.png` |
-| Pending | 9. Published CheXNet comparison | TBD |
+| Done | 9. Published CheXNet comparison | `chexnet_comparison.png` |
 | Pending | 10. ROC curves | TBD |
 | Pending | Error analysis | TBD |
 | Pending | Multi-seed mean/std and error bars | TBD |
@@ -184,6 +184,91 @@ python visual_results.py
 ```
 
 The current figures represent seed 42 only. Weighted and unweighted loss values have different scales and should not be compared directly. CheXNet uses a different evaluation protocol, so its published AUCs are contextual reference values rather than a controlled head-to-head comparison.
+
+
+### Patient-Level Bootstrap Analysis — Completed (Seed 42)
+
+- [x] Inspect saved test predictions.
+- [x] Verify patient IDs and disease labels.
+- [x] Implement patient-level bootstrap resampling.
+- [x] Perform 1,000 bootstrap iterations.
+- [x] Calculate 95% confidence intervals for all 14 diseases.
+- [x] Rank diseases by test AUC.
+- [x] Export confidence interval results.
+- [x] Generate Figure 10.
+- [x] Verify all bootstrap results.
+
+#### Key Findings
+
+- All 14 diseases had 1,000 valid bootstrap samples.
+- Infiltration had the lowest AUC (0.7025).
+- Emphysema had the highest AUC (0.9196).
+- Hernia had the widest confidence interval
+  (0.8263–0.9493), with only 33 positive test images.
+- Effusion had the narrowest confidence interval
+  (0.8717–0.8912).
+
+#### Generated Files
+
+- results/bootstrap_confidence_intervals_seed42.csv
+- figures/bootstrap_confidence_intervals.png
+
+#### Limitations
+
+- Confidence intervals represent test-set sampling
+  uncertainty for the seed 42 model.
+- Variability across training seeds will be reported
+  separately.
+- Final RQ3 analysis remains pending until model
+  selection and multi-seed evaluation are complete.
+
+### ROC Curve Analysis — Completed (Seed 42)
+
+- [x] Calculate ROC curves for all 14 diseases.
+- [x] Generate individual disease ROC curves.
+- [x] Calculate macro-average ROC curves for all six models.
+- [x] Generate model ROC comparison.
+- [x] Verify calculated AUC values against previous results.
+
+#### Key Findings
+
+- All 14 diseases achieved AUC values above 0.5.
+- Emphysema and Cardiomegaly achieved the highest AUC.
+- Infiltration achieved the lowest AUC.
+- Improved Weighted BCE achieved the highest mean AUC
+  of 0.8365 among the seed 42 experiments.
+- Pretrained DenseNet models outperformed the randomly
+  initialized DenseNet and Simple CNN.
+
+#### Generated Files
+
+- figures/individual_disease_roc_curves.png
+- figures/model_roc_comparison.png
+
+#### Limitations
+
+- ROC comparisons currently represent seed 42 only.
+- Multi-seed performance will be evaluated separately.
+- Differences in AUC do not establish statistical
+  significance.
+
+
+### Improved Weighted BCE — Multi-Seed Results
+
+| Seed | Best Epoch | Validation AUC | Test AUC | Rare AUC |
+|---|---|---|---|---|
+| 42 | 3 | 0.8388 | 0.8365 | 0.8634 |
+| 123 | 6 | 0.8348 | 0.8284 | 0.8426 |
+| 2026 | 3 | 0.8358 | 0.8336 | 0.8575 |
+
+#### Preliminary Statistics
+
+- Mean test AUC: 0.8328 +/- 0.0041
+- Mean rare disease AUC: 0.8545 +/- 0.0107
+- Mean validation AUC: 0.8365 +/- 0.0021
+- All three required random seeds completed.
+- Statistics use sample standard deviation and rounded
+  results. Final statistics will be calculated from CSV files.
 
 ## 8. Ablation study
 

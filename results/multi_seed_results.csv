@@ -1,0 +1,17 @@
+Method,Seed,Mean Test AUC,Rare Disease AUC
+Pretrained BCE,42,0.8304,0.8426
+Pretrained BCE,123,0.8287,0.8404
+Pretrained BCE,2026,0.8287,0.8441
+From Scratch,42,0.7880,0.7946
+From Scratch,123,0.7879,0.7917
+From Scratch,2026,0.7951,0.7987
+Weighted BCE,42,0.8238,0.8411
+Weighted BCE,123,0.8178,0.8327
+Weighted BCE,2026,0.8263,0.8465
+Improved BCE,42,0.8310,0.8491
+Improved BCE,123,0.8337,0.8528
+Improved BCE,2026,0.8347,0.8522
+Improved Weighted BCE,42,0.8365,0.8634
+Improved Weighted BCE,123,0.8284,0.8426
+Improved Weighted BCE,2026,0.8336,0.8575
+Simple CNN,42,0.7038,0.7271

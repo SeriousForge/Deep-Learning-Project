@@ -1,0 +1,15 @@
+Disease,Training Positive,Training Negative,Training Prevalence (%),Testing Positive,Testing Negative,Testing Prevalence (%),Rare Disease
+Infiltration,14162,65263,17.8307,3795,17921,17.4756,False
+Effusion,9582,69843,12.0642,2521,19195,11.6090,False
+Atelectasis,8219,71206,10.3481,2227,19489,10.2551,False
+Nodule,4441,74984,5.5914,1242,20474,5.7193,False
+Mass,4034,75391,5.0790,1178,20538,5.4246,False
+Pneumothorax,3896,75529,4.9053,877,20839,4.0385,False
+Consolidation,3331,76094,4.1939,945,20771,4.3516,False
+Pleural Thickening,2433,76992,3.0633,636,21080,2.9287,False
+Cardiomegaly,1928,77497,2.4274,614,21102,2.8274,False
+Emphysema,1860,77565,2.3418,404,21312,1.8604,True
+Edema,1597,77828,2.0107,465,21251,2.1413,True
+Fibrosis,1202,78223,1.5134,315,21401,1.4505,True
+Pneumonia,995,78430,1.2528,291,21425,1.3400,True
+Hernia,174,79251,0.2191,33,21683,0.1520,True

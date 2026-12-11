@@ -1,0 +1,17 @@
+Method,Seed,Split Seed,Maximum Epochs,Actual Epochs,Best Epoch,Patience,Minimum Delta,Augmentation,Dropout,Weight Decay,Scheduler,Class Weight Power,Initial Learning Rate,Batch Size,Optimizer,Image Size
+Pretrained BCE,42,42,20,20,2,0,0.0001,False,0.0,0.01,False,N/A,0.0001,32,AdamW,224x224
+Pretrained BCE,123,42,20,7,3,4,0.0001,False,0.0,0.01,False,N/A,0.0001,32,AdamW,224x224
+Pretrained BCE,2026,42,20,7,3,4,0.0001,False,0.0,0.01,False,N/A,0.0001,32,AdamW,224x224
+From Scratch,42,42,20,20,7,0,0.0001,False,0.0,0.01,False,N/A,0.0001,32,AdamW,224x224
+From Scratch,123,42,20,11,7,4,0.0001,False,0.0,0.01,False,N/A,0.0001,32,AdamW,224x224
+From Scratch,2026,42,20,11,7,4,0.0001,False,0.0,0.01,False,N/A,0.0001,32,AdamW,224x224
+Weighted BCE,42,42,20,20,5,0,0.0001,False,0.0,0.01,False,1.0,0.0001,32,AdamW,224x224
+Weighted BCE,123,42,20,10,6,4,0.0001,False,0.0,0.01,False,1.0,0.0001,32,AdamW,224x224
+Weighted BCE,2026,42,20,7,3,4,0.0001,False,0.0,0.01,False,1.0,0.0001,32,AdamW,224x224
+Improved BCE,42,42,20,7,3,4,0.0001,True,0.3,0.05,True,N/A,0.0001,32,AdamW,224x224
+Improved BCE,123,42,20,9,5,4,0.0001,True,0.3,0.05,True,N/A,0.0001,32,AdamW,224x224
+Improved BCE,2026,42,20,9,5,4,0.0001,True,0.3,0.05,True,N/A,0.0001,32,AdamW,224x224
+Improved Weighted BCE,42,42,20,7,3,4,0.0001,True,0.3,0.05,True,0.5,0.0001,32,AdamW,224x224
+Improved Weighted BCE,123,42,20,9,6,4,0.0001,True,0.3,0.05,True,0.5,0.0001,32,AdamW,224x224
+Improved Weighted BCE,2026,42,20,7,3,4,0.0001,True,0.3,0.05,True,0.5,0.0001,32,AdamW,224x224
+Simple CNN,42,42,20,18,14,4,0.0001,False,0.0,0.01,False,N/A,0.0001,32,AdamW,224x224
